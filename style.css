@@ -1,0 +1,85 @@
+
+:root {
+  --purple: #9865e8;
+  --blue: #477be9;
+  --background: #090812;
+  --glass: rgba(255,255,255,.07);
+  --border: rgba(255,255,255,.13);
+  --text: #ffffff;
+  --muted: #aaa4bb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text);
+  background-image:
+    radial-gradient(circle at 10% 15%, #542b8750, transparent 35%),
+    radial-gradient(circle at 90% 85%, #244d8950, transparent 35%);
+  background-attachment: fixed;
+}
+
+.container,
+.card,
+.panel,
+aside {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.card,
+.panel {
+  border: 1px solid var(--border);
+  background: var(--glass);
+  transition: .3s ease;
+}
+
+.card:hover,
+.panel:hover {
+  border-color: #9865e880;
+  transform: translateY(-3px);
+}
+
+button {
+  transition: .25s ease;
+}
+
+button:hover {
+  filter: brightness(1.2);
+  transform: translateY(-2px);
+}
+
+input {
+  transition: .25s ease;
+}
+
+input:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 15px #9865e830;
+}
+
+nav a {
+  transition: .25s ease;
+}
+
+nav a:hover {
+  background: linear-gradient(
+    120deg,
+    #8050cf55,
+    #477be933
+  );
+  transform: translateX(-3px);
+}
+
+.logo {
+  text-shadow: 0 0 25px #9865e880;
+}
+
+@media(max-width:650px) {
+  body {
+    background-attachment: scroll;
+  }
+}

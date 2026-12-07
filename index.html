@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TEOKI | تسجيل الدخول</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: white;
+      background:
+        radial-gradient(circle at 20% 20%, #432080 0, transparent 35%),
+        radial-gradient(circle at 80% 80%, #173b75 0, transparent 35%),
+        #080812;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 35px 28px;
+      border: 1px solid #ffffff20;
+      border-radius: 24px;
+      background: #ffffff0c;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 70px #0008;
+    }
+
+    .logo {
+      text-align: center;
+      font-size: 38px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      color: #c7a1ff;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #aaa4bb;
+      margin-bottom: 30px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .tabs button {
+      flex: 1;
+      background: #ffffff0d;
+      color: #aaa;
+      border: 1px solid #ffffff15;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .tabs button.active {
+      background: #8050cf;
+      color: white;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      margin: 9px 0;
+      border-radius: 12px;
+      border: 1px solid #ffffff20;
+      outline: none;
+      color: white;
+      background: #ffffff0b;
+      font-size: 14px;
+    }
+
+    input:focus {
+      border-color: #a77aff;
+    }
+
+    .main-btn, .discord-btn {
+      width: 100%;
+      padding: 15px;
+      margin-top: 14px;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .main-btn {
+      background: linear-gradient(120deg, #7540c5, #4168cb);
+    }
+
+    .discord-btn {
+      background: #5865F2;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .separator {
+      text-align: center;
+      color: #777;
+      margin: 20px 0 5px;
+    }
+
+    #message {
+      text-align: center;
+      font-size: 13px;
+      margin-top: 16px;
+      color: #d4baff;
+      min-height: 20px;
+    }
+
+    .footer {
+      text-align: center;
+      color: #777;
+      font-size: 12px;
+      margin-top: 25px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <div class="logo">TEOKI</div>
+    <div class="subtitle">منصتك لإدارة مجتمعك باحترافية</div>
+
+    <div class="tabs">
+      <button id="loginTab" class="active" onclick="setMode('login')">
+        تسجيل الدخول
+      </button>
+      <button id="signupTab" onclick="setMode('signup')">
+        إنشاء حساب
+      </button>
+    </div>
+
+    <form id="authForm">
+      <input id="name" type="text"
+        placeholder="اسم المستخدم" hidden>
+
+      <input id="email" type="email"
+        placeholder="البريد الإلكتروني" required>
+
+      <input id="password" type="password"
+        placeholder="كلمة المرور" required minlength="6">
+
+      <button class="main-btn" id="submitBtn" type="submit">
+        تسجيل الدخول
+      </button>
+    </form>
+
+    <div class="separator">أو</div>
+
+    <button class="discord-btn" id="discordBtn" type="button">
+      تسجيل الدخول باستخدام Discord
+    </button>
+
+    <div id="message"></div>
+
+    <div class="footer">
+      TEOKI © 2026
+    </div>
+  </main>
+
+<script>
+  // ضع بيانات مشروع Supabase هنا
+  const SUPABASE_URL = "YOUR_SUPABASE_URL";
+  const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  let mode = "login";
+
+  const message = document.getElementById("message");
+  const submitBtn = document.getElementById("submitBtn");
+
+  function setMode(newMode) {
+    mode = newMode;
+
+    document.getElementById("name").hidden =
+      mode !== "signup";
+
+    document.getElementById("loginTab")
+      .classList.toggle("active", mode === "login");
+
+    document.getElementById("signupTab")
+      .classList.toggle("active", mode === "signup");
+
+    submitBtn.textContent =
+      mode === "login" ? "تسجيل الدخول" : "إنشاء حساب";
+
+    message.textContent = "";
+  }
+
+  document.getElementById("authForm")
+    .addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const name = document.getElementById("name").value.trim();
+
+      if (SUPABASE_URL.includes("YOUR_") ||
+          SUPABASE_KEY.includes("YOUR_")) {
+        message.textContent = "أضف بيانات Supabase أولاً.";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      message.textContent = "جارٍ المعالجة...";
+
+      try {
+        let result;
+
+        if (mode === "signup") {
+          result = await client.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { display_name: name }
+            }
+          });
+        } else {
+          result = await client.auth.signInWithPassword({
+            email,
+            password
+          });
+        }
+
+        if (result.error) throw result.error;
+
+        if (mode === "signup" && !result.data.session) {
+          message.textContent =
+            "الحساب أُنشئ. راجع إعداد تأكيد البريد في Supabase.";
+          return;
+        }
+
+        message.textContent = "تم بنجاح!";
+
+        window.location.href = "dashboard.html";
+
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+  document.getElementById("discordBtn")
+    .addEventListener("click", async function() {
+      try {
+        if (SUPABASE_URL.includes("YOUR_") ||
+            SUPABASE_KEY.includes("YOUR_")) {
+          throw new Error("أضف بيانات Supabase أولاً.");
+        }
+
+        const { error } = await client.auth.signInWithOAuth({
+          provider: "discord",
+          options: {
+            redirectTo: window.location.origin + "/dashboard.html"
+          }
+        });
+
+        if (error) throw error;
+
+      } catch (error) {
+        message.textContent = error.message;
+      }
+    });
+</script>
+</body>
+</html>

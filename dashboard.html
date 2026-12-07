@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEOKI | Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#090812;color:#fff;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+aside{width:245px;background:#ffffff09;border-left:1px solid #ffffff15;padding:25px 15px}
+.logo{font-size:32px;font-weight:bold;color:#c4a0ff;margin:10px 12px 35px}
+nav a{display:block;text-decoration:none;color:#aaa;padding:15px;margin:6px 0;border-radius:12px}
+nav a:hover,nav a.active{background:#8050cf40;color:#fff}
+main{flex:1;padding:30px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1{font-size:27px}
+.muted{color:#999}
+button{border:0;border-radius:11px;padding:12px 18px;background:#8050cf;color:white;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:17px;margin-top:30px}
+.card,.panel{background:linear-gradient(135deg,#ffffff12,#ffffff04);border:1px solid #ffffff18;border-radius:18px;padding:23px}
+.card h3{font-size:15px;color:#bd9aff}
+.card strong{font-size:27px}
+.panel{margin-top:22px}
+.panel h2{font-size:20px}
+.status{color:#ffbf70}
+@media(max-width:650px){
+.layout{display:block}
+aside{width:100%;padding:15px}
+.logo{margin:8px}
+nav{display:flex;overflow-x:auto}
+nav a{white-space:nowrap}
+main{padding:18px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<div class="logo">TEOKI</div>
+<nav>
+<a class="active" href="#home">⌂ الرئيسية</a>
+<a href="#stats">▦ الإحصائيات</a>
+<a href="#welcome">✧ الترحيب</a>
+<a href="#templates">▣ القوالب</a>
+<a href="#moderation">🛡 الإشراف</a>
+<a href="#roles">♙ الرتب</a>
+<a href="#settings">⚙ الإعدادات</a>
+</nav>
+</aside>
+
+<main>
+<header id="home">
+<div>
+<h1>مرحباً بك في TEOKI</h1>
+<p class="muted">لوحة إدارة مجتمعك</p>
+</div>
+<button id="logout">تسجيل الخروج</button>
+</header>
+
+<section class="cards" id="stats">
+<div class="card"><h3>الأعضاء</h3><strong>--</strong></div>
+<div class="card"><h3>الرسائل</h3><strong>--</strong></div>
+<div class="card"><h3>السيرفرات</h3><strong>--</strong></div>
+<div class="card"><h3>حالة البوت</h3><strong class="status">غير متصل</strong></div>
+</section>
+
+<section class="panel" id="welcome">
+<h2>✧ نظام الترحيب</h2>
+<p class="muted">إعداد رسائل ترحيب الأعضاء الجدد.</p>
+<button>إعداد الترحيب</button>
+</section>
+
+<section class="panel" id="templates">
+<h2>▣ القوالب</h2>
+<p class="muted">إدارة قوالب الرسائل والتصاميم.</p>
+<button>إدارة القوالب</button>
+</section>
+
+<section class="panel" id="moderation">
+<h2>🛡 الإشراف والحماية</h2>
+<p class="muted">إعدادات إدارة وحماية السيرفر.</p>
+<button>إعدادات الإشراف</button>
+</section>
+
+<section class="panel" id="roles">
+<h2>♙ إدارة الرتب</h2>
+<p class="muted">إدارة رتب أعضاء مجتمعك.</p>
+<button>إدارة الرتب</button>
+</section>
+
+<section class="panel" id="settings">
+<h2>⚙ الإعدادات</h2>
+<p class="muted">إعدادات حساب ولوحة TEOKI.</p>
+</section>
+</main>
+</div>
+
+<script>
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function start() {
+  if (SUPABASE_URL.includes("YOUR_") ||
+      SUPABASE_KEY.includes("YOUR_")) {
+    alert("يجب إعداد بيانات Supabase أولاً");
+    location.href = "index.html";
+    return;
+  }
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error || !data.session) {
+    location.href = "index.html";
+  }
+}
+
+start();
+
+document.getElementById("logout").onclick = async () => {
+  await db.auth.signOut();
+  location.href = "index.html";
+};
+</script>
+</body>
+</html>

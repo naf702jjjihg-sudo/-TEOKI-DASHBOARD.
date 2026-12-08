@@ -1,79 +1,73 @@
 
-const SUPABASE_URL = "https://dgnhzmkzyadanjmqzeop.supabase.co/rest/v1/";
-const SUPABASE_KEY = "sb_publishable_MUowAvQ7vH6PnoKmFECE1w_vgrfMgBO";
+const SUPABASE_URL = "https://dgnhzmkzyadanjmqzeop.supabase.co";
+const SUPABASE_KEY = "ضع_مفتاح_Publishable_الخاص_بك_هنا";
 
-const supabaseClient = window.supabase.createClient(
+if (!window.supabase) {
+  throw new Error("Supabase library was not loaded.");
+}
+
+if (SUPABASE_KEY.includes("ضع_مفتاح")) {
+  throw new Error("ضع مفتاح Supabase Publishable في auth.js");
+}
+
+const teoki = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-// إنشاء حساب
-async function createAccount(email, password, name) {
-  const { data, error } = await supabaseClient.auth.signUp({
+function dashboardUrl() {
+  return new URL("dashboard.html", window.location.href).href;
+}
+
+async function createAccount(name, email, password) {
+  return await teoki.auth.signUp({
     email,
     password,
     options: {
       data: {
         display_name: name
-      }
+      },
+      emailRedirectTo: dashboardUrl()
     }
   });
-
-  if (error) throw error;
-
-  if (!data.session) {
-    return {
-      success: true,
-      message: "تم إنشاء الحساب. قد يتطلب تأكيد البريد حسب إعدادات Supabase."
-    };
-  }
-
-  return { success: true };
 }
 
-// تسجيل الدخول
 async function loginAccount(email, password) {
-  const { data, error } =
-    await supabaseClient.auth.signInWithPassword({
-      email,
-      password
-    });
-
-  if (error) throw error;
-
-  return data;
+  return await teoki.auth.signInWithPassword({
+    email,
+    password
+  });
 }
 
-// تسجيل الدخول عبر Discord
 async function loginDiscord() {
-  const { error } =
-    await supabaseClient.auth.signInWithOAuth({
-      provider: "discord",
-      options: {
-        redirectTo: window.location.origin +
-          window.location.pathname.replace(/[^/]*$/, "") +
-          "dashboard.html"
-      }
-    });
-
-  if (error) throw error;
+  return await teoki.auth.signInWithOAuth({
+    provider: "discord",
+    options: {
+      redirectTo: dashboardUrl()
+    }
+  });
 }
 
-// تسجيل الخروج
 async function logoutAccount() {
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) throw error;
-
-  window.location.href = "index.html";
+  return await teoki.auth.signOut();
 }
 
-// التحقق من الجلسة
 async function getCurrentUser() {
-  const { data, error } =
-    await supabaseClient.auth.getUser();
+  const { data, error } = await teoki.auth.getUser();
 
-  if (error) return null;
+  if (error) {
+    throw error;
+  }
 
   return data.user;
 }
+
+window.teokiAuth = {
+  client: teoki,
+  createAccount,
+  loginAccount,
+  loginDiscord,
+  logoutAccount,
+  getCurrentUser,
+  dashboardUrl
+};

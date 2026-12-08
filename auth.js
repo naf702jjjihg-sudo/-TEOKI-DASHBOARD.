@@ -1,6 +1,6 @@
 
 const SUPABASE_URL = "https://dgnhzmkzyadanjmqzeop.supabase.co";
-const SUPABASE_KEY = "ضع_مفتاح_Publishable_الخاص_بك_هنا";
+const SUPABASE_KEY = "sb_publishable_MUowAvQ7vH6PnoKmFECE1w_vgrfMgBO";
 
 if (!window.supabase) {
   throw new Error("Supabase library was not loaded.");

@@ -247,3 +247,113 @@ button:disabled {
     font-size: 40px;
   }
 }
+
+/* =================================
+   TEOKI RESPONSIVE SYSTEM
+================================= */
+
+html {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+img, video, iframe {
+  max-width: 100%;
+}
+
+button, input, select, textarea {
+  max-width: 100%;
+}
+
+/* شاشات اللابتوب */
+@media (min-width: 1024px) {
+  .auth-container {
+    padding: 45px;
+  }
+
+  .auth-card {
+    max-width: 460px;
+  }
+
+  .main-content {
+    padding: clamp(25px, 3vw, 55px);
+  }
+}
+
+/* شاشات اللابتوب الصغيرة */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .sidebar {
+    width: 210px;
+    flex-shrink: 0;
+  }
+
+  .main-content {
+    padding: 25px 20px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* الأجهزة اللوحية */
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* الجوال */
+@media (max-width: 700px) {
+  .dashboard {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+    padding: 16px;
+  }
+
+  .main-content {
+    width: 100%;
+    padding: 20px 15px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* الجوال الصغير */
+@media (max-width: 380px) {
+  .auth-card {
+    padding: 25px 17px;
+  }
+
+  .logo {
+    font-size: 34px;
+  }
+
+  .tabs button {
+    padding: 10px 5px;
+    font-size: 13px;
+  }
+}
+
+/* الشاشات العريضة */
+@media (min-width: 1500px) {
+  .main-content {
+    max-width: 1800px;
+    margin-inline: auto;
+  }
+}

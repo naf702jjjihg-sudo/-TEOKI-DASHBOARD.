@@ -2,814 +2,506 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TEOKI | Dashboard</title>
-  <link rel="stylesheet" href="./style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg:#090711;
-      --surface:#141121;
-      --glass:rgba(255,255,255,.045);
-      --line:rgba(255,255,255,.09);
-      --purple:#a477ff;
-      --blue:#6385ff;
-      --muted:#928ba5;
-      --white:#f8f6ff;
-    }
-
-    * { box-sizing:border-box; }
-    html { scroll-behavior:smooth; }
-    body {
-      margin:0;
-      min-height:100vh;
-      background:
-        radial-gradient(ellipse at 80% 0%,#542c8530,transparent 40%),
-        radial-gradient(ellipse at 5% 90%,#3155a526,transparent 40%),
-        var(--bg);
-      color:var(--white);
-      font-family:'IBM Plex Sans Arabic',sans-serif;
-    }
-
-    button { font:inherit; cursor:pointer; }
-    a { color:inherit; text-decoration:none; }
-
-    .dashboard-layout {
-      display:flex;
-      min-height:100vh;
-    }
-
-    .sidebar {
-      width:255px;
-      flex:0 0 255px;
-      height:100vh;
-      position:sticky;
-      top:0;
-      padding:27px 17px;
-      display:flex;
-      flex-direction:column;
-      background:rgba(15,12,25,.88);
-      border-left:1px solid var(--line);
-      backdrop-filter:blur(22px);
-      z-index:10;
-    }
-
-    .brand {
-      padding:4px 12px 30px;
-      border-bottom:1px solid var(--line);
-      margin-bottom:25px;
-    }
-
-    .brand-name {
-      font-family:Arial,sans-serif;
-      font-size:31px;
-      font-weight:900;
-      letter-spacing:5px;
-      background:linear-gradient(110deg,#fff,#bd9bff,#7299ff);
-      -webkit-background-clip:text;
-      background-clip:text;
-      color:transparent;
-    }
-
-    .brand-caption {
-      color:var(--muted);
-      font-size:11px;
-      margin-top:7px;
-    }
-
-    .nav-label {
-      color:#777087;
-      font-size:11px;
-      padding:0 13px 12px;
-    }
-
-    .sidebar nav {
-      display:grid;
-      gap:7px;
-    }
-
-    .nav-link {
-      display:flex;
-      align-items:center;
-      gap:12px;
-      padding:12px 13px;
-      border:1px solid transparent;
-      border-radius:11px;
-      color:#aaa3bb;
-      font-size:13px;
-      transition:.2s;
-    }
-
-    .nav-link:hover,
-    .nav-link.active {
-      color:#fff;
-      background:linear-gradient(100deg,#8b5be52b,#5379e51c);
-      border-color:#a477ff27;
-    }
-
-    .nav-icon {
-      width:23px;
-      text-align:center;
-      font-size:17px;
-    }
-
-    .sidebar-bottom {
-      margin-top:auto;
-      border-top:1px solid var(--line);
-      padding-top:17px;
-    }
-
-    .profile-mini {
-      display:flex;
-      align-items:center;
-      gap:10px;
-      padding:10px 8px 17px;
-      min-width:0;
-    }
-
-    .avatar {
-      width:37px;
-      height:37px;
-      flex:0 0 37px;
-      display:grid;
-      place-items:center;
-      border-radius:12px;
-      background:linear-gradient(135deg,#8d5be7,#456ee7);
-      font-weight:800;
-    }
-
-    .profile-text { min-width:0; }
-    .profile-text strong {
-      display:block;
-      font-size:12px;
-      overflow:hidden;
-      text-overflow:ellipsis;
-      white-space:nowrap;
-    }
-    .profile-text small {
-      color:var(--muted);
-      font-size:10px;
-    }
-
-    .logout-btn {
-      width:100%;
-      padding:11px;
-      border:1px solid #ff65751c;
-      border-radius:10px;
-      background:#ff65750d;
-      color:#ff929d;
-      font-size:12px;
-    }
-
-    .logout-btn:hover { background:#ff65751b; }
-
-    .dashboard-main {
-      width:calc(100% - 255px);
-      max-width:1650px;
-      margin:0 auto;
-      padding:30px clamp(20px,3vw,48px) 55px;
-      min-width:0;
-    }
-
-    .topbar {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:15px;
-      margin-bottom:30px;
-    }
-
-    .topbar h1 {
-      margin:0;
-      font-size:25px;
-      font-weight:700;
-    }
-
-    .topbar p {
-      color:var(--muted);
-      margin:7px 0 0;
-      font-size:12px;
-    }
-
-    .top-actions {
-      display:flex;
-      align-items:center;
-      gap:10px;
-    }
-
-    .top-chip {
-      padding:9px 13px;
-      border:1px solid var(--line);
-      background:var(--glass);
-      border-radius:10px;
-      color:#c9c2d8;
-      font-size:11px;
-    }
-
-    .welcome-banner {
-      position:relative;
-      overflow:hidden;
-      padding:30px;
-      border:1px solid #a477ff35;
-      border-radius:19px;
-      background:
-        radial-gradient(circle at 85% 20%,#a477ff35,transparent 38%),
-        linear-gradient(110deg,#201735,#151c35);
-      margin-bottom:24px;
-    }
-
-    .welcome-banner::after {
-      content:"✦";
-      position:absolute;
-      left:7%;
-      top:-45px;
-      font-size:180px;
-      color:#ffffff08;
-      pointer-events:none;
-    }
-
-    .welcome-banner h2 {
-      margin:0 0 9px;
-      font-size:23px;
-    }
-
-    .welcome-banner p {
-      margin:0;
-      color:#b7aecb;
-      font-size:13px;
-    }
-
-    .banner-tag {
-      display:inline-flex;
-      align-items:center;
-      gap:7px;
-      margin-top:20px;
-      padding:8px 12px;
-      border-radius:9px;
-      border:1px solid #ffffff18;
-      background:#ffffff0c;
-      color:#d5c3ff;
-      font-size:11px;
-    }
-
-    .section-heading {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:12px;
-      margin:30px 0 15px;
-    }
-
-    .section-heading h2 {
-      margin:0;
-      font-size:16px;
-    }
-
-    .section-heading span {
-      color:var(--muted);
-      font-size:11px;
-    }
-
-    .stats-grid {
-      display:grid;
-      grid-template-columns:repeat(4,minmax(0,1fr));
-      gap:14px;
-    }
-
-    .stat-card {
-      padding:19px;
-      border:1px solid var(--line);
-      border-radius:15px;
-      background:var(--glass);
-      min-width:0;
-      transition:.25s;
-    }
-
-    .stat-card:hover {
-      transform:translateY(-3px);
-      border-color:#a477ff55;
-      background:#ffffff09;
-    }
-
-    .stat-top {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:8px;
-      color:var(--muted);
-      font-size:11px;
-    }
-
-    .stat-icon {
-      width:35px;
-      height:35px;
-      display:grid;
-      place-items:center;
-      border-radius:11px;
-      background:#a477ff19;
-      color:#c4a5ff;
-      font-size:17px;
-    }
-
-    .stat-number {
-      margin-top:17px;
-      font-size:26px;
-      font-weight:700;
-    }
-
-    .stat-note {
-      margin-top:5px;
-      color:#817b91;
-      font-size:10px;
-    }
-
-    .content-grid {
-      display:grid;
-      grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);
-      gap:15px;
-      margin-top:15px;
-    }
-
-    .panel {
-      min-width:0;
-      padding:21px;
-      border:1px solid var(--line);
-      border-radius:16px;
-      background:var(--glass);
-    }
-
-    .panel h3 {
-      margin:0 0 7px;
-      font-size:14px;
-    }
-
-    .panel-desc {
-      margin:0;
-      color:var(--muted);
-      font-size:11px;
-    }
-
-    .chart-placeholder {
-      height:165px;
-      margin-top:20px;
-      display:flex;
-      align-items:end;
-      justify-content:space-around;
-      gap:10px;
-      padding:12px 5px 0;
-      border-bottom:1px solid var(--line);
-      background:repeating-linear-gradient(
-        to bottom,
-        transparent 0,
-        transparent 39px,
-        #ffffff09 40px
-      );
-    }
-
-    .chart-bar {
-      width:9%;
-      min-width:12px;
-      border-radius:7px 7px 0 0;
-      background:linear-gradient(to top,#7950d9,#7195ff);
-      opacity:.7;
-    }
-
-    .chart-labels {
-      display:flex;
-      justify-content:space-around;
-      color:#777087;
-      font-size:10px;
-      margin-top:9px;
-    }
-
-    .bot-status {
-      display:flex;
-      align-items:center;
-      gap:12px;
-      padding:15px;
-      margin-top:19px;
-      border:1px solid var(--line);
-      border-radius:12px;
-      background:#ffffff05;
-    }
-
-    .bot-symbol {
-      width:43px;
-      height:43px;
-      display:grid;
-      place-items:center;
-      border-radius:13px;
-      background:#5865f21c;
-      font-size:22px;
-    }
-
-    .bot-status strong {
-      display:block;
-      font-size:12px;
-    }
-
-    .bot-status small {
-      display:block;
-      color:var(--muted);
-      font-size:10px;
-      margin-top:5px;
-    }
-
-    .waiting-label {
-      margin-right:auto;
-      color:#e3bc7a;
-      font-size:10px;
-      white-space:nowrap;
-    }
-
-    .server-empty {
-      text-align:center;
-      padding:27px 10px 12px;
-    }
-
-    .server-empty .empty-icon {
-      font-size:35px;
-      margin-bottom:12px;
-    }
-
-    .server-empty strong {
-      display:block;
-      font-size:13px;
-    }
-
-    .server-empty p {
-      color:var(--muted);
-      font-size:11px;
-      line-height:1.8;
-    }
-
-    .feature-grid {
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:14px;
-    }
-
-    .feature-card {
-      display:block;
-      padding:19px;
-      min-width:0;
-      border:1px solid var(--line);
-      border-radius:14px;
-      background:var(--glass);
-      transition:.2s;
-    }
-
-    .feature-card:hover {
-      border-color:#a477ff55;
-      transform:translateY(-3px);
-    }
-
-    .feature-icon {
-      width:38px;
-      height:38px;
-      display:grid;
-      place-items:center;
-      border-radius:11px;
-      background:#a477ff1c;
-      font-size:18px;
-      margin-bottom:14px;
-    }
-
-    .feature-card strong {
-      font-size:12px;
-      display:block;
-    }
-
-    .feature-card p {
-      color:var(--muted);
-      font-size:10px;
-      line-height:1.8;
-      margin:7px 0 0;
-    }
-
-    .page-footer {
-      margin-top:35px;
-      padding-top:18px;
-      border-top:1px solid var(--line);
-      text-align:center;
-      color:#777087;
-      font-size:10px;
-    }
-
-    .mobile-menu {
-      display:none;
-    }
-
-    section[id] { scroll-margin-top:25px; }
-
-    @media(max-width:1150px) {
-      .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .feature-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    }
-
-    @media(max-width:850px) {
-      .sidebar {
-        width:215px;
-        flex-basis:215px;
-      }
-      .dashboard-main {
-        width:calc(100% - 215px);
-        padding:25px 18px 40px;
-      }
-      .content-grid { grid-template-columns:1fr; }
-    }
-
-    @media(max-width:650px) {
-      .dashboard-layout { display:block; }
-      .sidebar {
-        position:relative;
-        top:auto;
-        width:100%;
-        height:auto;
-        padding:14px;
-        border-left:0;
-        border-bottom:1px solid var(--line);
-      }
-      .brand {
-        padding:0 8px 13px;
-        margin-bottom:12px;
-      }
-      .brand-name { font-size:25px; }
-      .brand-caption { display:none; }
-      .nav-label { display:none; }
-      .sidebar nav {
-        display:flex;
-        overflow-x:auto;
-        padding-bottom:5px;
-      }
-      .nav-link {
-        flex:0 0 auto;
-        padding:10px;
-        font-size:11px;
-      }
-      .nav-icon { font-size:14px; }
-      .sidebar-bottom {
-        border:0;
-        padding:8px 0 0;
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-      }
-      .profile-mini { padding:5px; }
-      .logout-btn { width:auto; padding:10px 15px; }
-      .dashboard-main {
-        width:100%;
-        padding:22px 15px 35px;
-      }
-      .topbar h1 { font-size:20px; }
-      .top-chip { display:none; }
-      .welcome-banner { padding:22px 18px; }
-      .welcome-banner h2 { font-size:19px; }
-      .stats-grid { gap:9px; }
-      .stat-card { padding:14px; }
-      .stat-number { font-size:22px; }
-      .feature-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    }
-
-    @media(max-width:370px) {
-      .stats-grid { grid-template-columns:1fr; }
-      .feature-grid { grid-template-columns:1fr; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEOKI | Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#090711;
+  --panel:rgba(255,255,255,.045);
+  --line:rgba(255,255,255,.09);
+  --purple:#a477ff;
+  --blue:#6385ff;
+  --muted:#928ba5;
+  --white:#f8f6ff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+  radial-gradient(ellipse at 80% 0%,#542c8530,transparent 40%),
+  radial-gradient(ellipse at 5% 90%,#3155a526,transparent 40%),
+  var(--bg);
+  color:var(--white);
+  font-family:'IBM Plex Sans Arabic',sans-serif;
+}
+button,a{font:inherit}
+a{color:inherit;text-decoration:none}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:250px;flex-shrink:0;
+  height:100vh;position:sticky;top:0;
+  padding:25px 17px;
+  background:#100d1beF;
+  border-left:1px solid var(--line);
+  display:flex;flex-direction:column;
+}
+.brand{
+  padding:5px 12px 25px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:25px;
+}
+.logo{
+  font:900 32px Arial,sans-serif;
+  letter-spacing:5px;
+  background:linear-gradient(110deg,#fff,#bd9bff,#7299ff);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.brand small{color:var(--muted);font-size:10px}
+.nav-title{font-size:11px;color:#777087;padding:0 12px 12px}
+nav{display:grid;gap:7px}
+.nav-link{
+  padding:12px;
+  border-radius:11px;
+  color:#aaa3bb;
+  font-size:13px;
+  transition:.2s;
+}
+.nav-link:hover,.nav-link.active{
+  color:white;
+  background:linear-gradient(100deg,#8b5be52b,#5379e51c);
+  border:1px solid #a477ff27;
+}
+.profile{
+  margin-top:auto;
+  padding-top:17px;
+  border-top:1px solid var(--line);
+}
+.profile-info{display:flex;align-items:center;gap:10px;margin-bottom:15px}
+.avatar{
+  width:38px;height:38px;display:grid;place-items:center;
+  border-radius:12px;
+  background:linear-gradient(135deg,#8d5be7,#456ee7);
+  font-weight:800;
+}
+.profile-info strong{font-size:12px;display:block}
+.profile-info small{font-size:10px;color:var(--muted)}
+.logout{
+  width:100%;padding:11px;border-radius:10px;
+  border:1px solid #ff65751c;
+  background:#ff65750d;color:#ff929d;
+  cursor:pointer;
+}
+.main{
+  width:calc(100% - 250px);
+  max-width:1650px;margin:auto;
+  padding:30px clamp(18px,3vw,45px) 50px;
+  min-width:0;
+}
+.topbar{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;margin-bottom:27px;
+}
+h1{font-size:25px;margin:0}
+.subtitle{font-size:12px;color:var(--muted);margin-top:7px}
+.chip{
+  padding:9px 13px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel);
+  font-size:11px;color:#c9c2d8;
+}
+.banner{
+  padding:30px;border:1px solid #a477ff35;
+  border-radius:19px;margin-bottom:25px;
+  background:
+  radial-gradient(circle at 85% 20%,#a477ff35,transparent 38%),
+  linear-gradient(110deg,#201735,#151c35);
+}
+.banner h2{font-size:23px;margin:0 0 9px}
+.banner p{font-size:13px;color:#b7aecb;margin:0}
+.tag{
+  display:inline-block;margin-top:19px;padding:8px 12px;
+  border-radius:9px;background:#ffffff0c;
+  border:1px solid #ffffff18;color:#d5c3ff;font-size:11px;
+}
+.heading{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;margin:28px 0 14px;
+}
+.heading h2{font-size:16px;margin:0}
+.heading span{font-size:11px;color:var(--muted)}
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;
+}
+.card,.panel,.feature{
+  border:1px solid var(--line);
+  background:var(--panel);border-radius:15px;
+}
+.card{padding:18px;min-width:0;transition:.2s}
+.card:hover,.feature:hover{border-color:#a477ff55;transform:translateY(-3px)}
+.card-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}
+.icon{
+  width:35px;height:35px;display:grid;place-items:center;
+  border-radius:11px;background:#a477ff19;color:#c4a5ff;font-size:17px;
+}
+.number{font-size:25px;font-weight:700;margin-top:16px}
+.note{font-size:10px;color:#817b91;margin-top:5px}
+.grid{
+  display:grid;grid-template-columns:1.5fr 1fr;
+  gap:15px;margin-top:15px;
+}
+.panel{padding:21px;min-width:0}
+.panel h3{font-size:14px;margin:0 0 7px}
+.panel-desc{font-size:11px;color:var(--muted);margin:0}
+.bot-row{
+  display:flex;align-items:center;gap:12px;
+  padding:15px;margin-top:20px;
+  border:1px solid var(--line);border-radius:12px;
+  background:#ffffff05;
+}
+.bot-icon{
+  width:43px;height:43px;display:grid;place-items:center;
+  border-radius:13px;background:#5865f21c;font-size:22px;
+}
+.bot-info{min-width:0}
+.bot-info strong{font-size:12px;display:block}
+.bot-info small{font-size:10px;color:var(--muted);display:block;margin-top:5px}
+.status{
+  margin-right:auto;font-size:10px;white-space:nowrap;
+  color:#e3bc7a;
+}
+.chart{
+  height:165px;margin-top:20px;
+  display:flex;align-items:end;justify-content:space-around;
+  gap:10px;padding:12px 5px 0;
+  border-bottom:1px solid var(--line);
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 39px,#ffffff09 40px);
+}
+.bar{
+  width:9%;min-width:12px;border-radius:7px 7px 0 0;
+  background:linear-gradient(to top,#7950d9,#7195ff);
+  opacity:.7;
+}
+.days{display:flex;justify-content:space-around;color:#777087;font-size:10px;margin-top:9px}
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.feature{padding:18px;transition:.2s;display:block}
+.feature-icon{
+  width:38px;height:38px;display:grid;place-items:center;
+  border-radius:11px;background:#a477ff1c;font-size:18px;margin-bottom:13px;
+}
+.feature strong{font-size:12px}
+.feature p{font-size:10px;color:var(--muted);line-height:1.8;margin:7px 0 0}
+.footer{
+  text-align:center;color:#777087;font-size:10px;
+  border-top:1px solid var(--line);padding-top:18px;margin-top:35px;
+}
+@media(max-width:1100px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .features{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:800px){
+  .sidebar{width:210px}
+  .main{width:calc(100% - 210px)}
+  .grid{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .layout{display:block}
+  .sidebar{width:100%;height:auto;position:relative;padding:13px}
+  .brand{padding:0 8px 12px;margin-bottom:12px}
+  .logo{font-size:25px}
+  .brand small,.nav-title{display:none}
+  nav{display:flex;overflow-x:auto;padding-bottom:5px}
+  .nav-link{white-space:nowrap;padding:10px;font-size:11px}
+  .profile{display:flex;align-items:center;justify-content:space-between;padding-top:10px}
+  .profile-info{margin:0}
+  .logout{width:auto;padding:10px 15px}
+  .main{width:100%;padding:22px 14px 35px}
+  h1{font-size:20px}
+  .chip{display:none}
+  .banner{padding:22px 18px}
+  .banner h2{font-size:19px}
+  .stats{gap:9px}
+  .card{padding:13px}
+  .number{font-size:21px}
+}
+@media(max-width:370px){
+  .stats,.features{grid-template-columns:1fr}
+}
+</style>
 </head>
 
 <body>
-<div class="dashboard-layout">
+<div class="layout">
 
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-name">TEOKI</div>
-      <div class="brand-caption">DISCORD MANAGEMENT PLATFORM</div>
-    </div>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">TEOKI</div>
+    <small>DISCORD MANAGEMENT PLATFORM</small>
+  </div>
 
-    <div class="nav-label">القائمة الرئيسية</div>
+  <div class="nav-title">القائمة الرئيسية</div>
+  <nav>
+    <a class="nav-link active" href="#home">⌂ الرئيسية</a>
+    <a class="nav-link" href="#servers">▦ السيرفرات</a>
+    <a class="nav-link" href="#stats">▥ الإحصائيات</a>
+    <a class="nav-link" href="#welcome">✦ الترحيب</a>
+    <a class="nav-link" href="#templates">▤ القوالب</a>
+    <a class="nav-link" href="#moderation">⬡ الإشراف والحماية</a>
+    <a class="nav-link" href="#roles">♙ إدارة الرتب</a>
+    <a class="nav-link" href="#settings">⚙ الإعدادات</a>
+  </nav>
 
-    <nav>
-      <a class="nav-link active" href="#home"><span class="nav-icon">⌂</span> الرئيسية</a>
-      <a class="nav-link" href="#servers"><span class="nav-icon">▦</span> السيرفرات</a>
-      <a class="nav-link" href="#stats"><span class="nav-icon">▥</span> الإحصائيات</a>
-      <a class="nav-link" href="#welcome"><span class="nav-icon">✦</span> الترحيب</a>
-      <a class="nav-link" href="#templates"><span class="nav-icon">▤</span> القوالب</a>
-      <a class="nav-link" href="#moderation"><span class="nav-icon">⬡</span> الإشراف والحماية</a>
-      <a class="nav-link" href="#roles"><span class="nav-icon">♙</span> إدارة الرتب</a>
-      <a class="nav-link" href="#settings"><span class="nav-icon">⚙</span> الإعدادات</a>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="profile-mini">
-        <div class="avatar">T</div>
-        <div class="profile-text">
-          <strong id="userInfo">جارٍ التحميل...</strong>
-          <small>حساب TEOKI</small>
-        </div>
-      </div>
-      <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
-    </div>
-  </aside>
-
-  <main class="dashboard-main">
-
-    <header class="topbar" id="home">
+  <div class="profile">
+    <div class="profile-info">
+      <div class="avatar">T</div>
       <div>
-        <h1>لوحة التحكم</h1>
-        <p>مرحباً بك في مركز إدارة TEOKI</p>
+        <strong id="userInfo">جارٍ التحميل...</strong>
+        <small>حساب TEOKI</small>
       </div>
-      <div class="top-actions">
-        <div class="top-chip">✦ مساحة الإدارة</div>
-        <div class="top-chip">TEOKI v1.0</div>
-      </div>
-    </header>
-
-    <section class="welcome-banner">
-      <h2>مرحباً بك في TEOKI 👋</h2>
-      <p>كل أدوات إدارة مجتمع Discord الخاص بك في مكان واحد.</p>
-      <div class="banner-tag">✦ لوحة الإدارة الخاصة بك</div>
-    </section>
-
-    <div class="section-heading">
-      <h2>نظرة عامة</h2>
-      <span>بيانات الربط ستظهر بعد توصيل البوت</span>
     </div>
+    <button class="logout" id="logoutBtn">تسجيل الخروج</button>
+  </div>
+</aside>
 
-    <section class="stats-grid" id="stats">
-      <div class="stat-card">
-        <div class="stat-top"><span>حالة البوت</span><span class="stat-icon">◈</span></div>
-        <div class="stat-number">--</div>
-        <div class="stat-note">بانتظار ربط البوت</div>
-      </div>
+<main class="main">
 
-      <div class="stat-card">
-        <div class="stat-top"><span>السيرفرات</span><span class="stat-icon">▦</span></div>
-        <div class="stat-number">--</div>
-        <div class="stat-note">عدد السيرفرات المتصلة</div>
-      </div>
+<header class="topbar" id="home">
+  <div>
+    <h1>لوحة التحكم</h1>
+    <div class="subtitle">مرحباً بك في مركز إدارة TEOKI</div>
+  </div>
+  <div class="chip">✦ TEOKI v1.0</div>
+</header>
 
-      <div class="stat-card">
-        <div class="stat-top"><span>الأعضاء</span><span class="stat-icon">♙</span></div>
-        <div class="stat-number">--</div>
-        <div class="stat-note">إجمالي الأعضاء</div>
-      </div>
+<section class="banner">
+  <h2>مرحباً بك في TEOKI 👋</h2>
+  <p>كل أدوات إدارة مجتمع Discord الخاص بك في مكان واحد.</p>
+  <div class="tag">✦ لوحة الإدارة الخاصة بك</div>
+</section>
 
-      <div class="stat-card">
-        <div class="stat-top"><span>الرسائل</span><span class="stat-icon">▤</span></div>
-        <div class="stat-number">--</div>
-        <div class="stat-note">بانتظار تفعيل الإحصائيات</div>
-      </div>
-    </section>
+<div class="heading" id="stats">
+  <h2>نظرة عامة</h2>
+  <span>بيانات البوت المباشرة</span>
+</div>
 
-    <div class="content-grid">
-      <section class="panel">
-        <h3>نشاط المجتمع</h3>
-        <p class="panel-desc">سيظهر مخطط النشاط بعد ربط بيانات البوت.</p>
+<section class="stats">
+  <div class="card">
+    <div class="card-top"><span>حالة البوت</span><span class="icon">◈</span></div>
+    <div class="number" id="botOnlineStat">--</div>
+    <div class="note" id="botOnlineNote">جارٍ فحص الاتصال</div>
+  </div>
 
-        <div class="chart-placeholder" aria-label="مخطط توضيحي بدون بيانات فعلية">
-          <div class="chart-bar" style="height:25%"></div>
-          <div class="chart-bar" style="height:42%"></div>
-          <div class="chart-bar" style="height:35%"></div>
-          <div class="chart-bar" style="height:60%"></div>
-          <div class="chart-bar" style="height:48%"></div>
-          <div class="chart-bar" style="height:75%"></div>
-          <div class="chart-bar" style="height:55%"></div>
-        </div>
-        <div class="chart-labels">
-          <span>السبت</span><span>الأحد</span><span>الاثنين</span>
-          <span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span>الجمعة</span>
-        </div>
-      </section>
+  <div class="card">
+    <div class="card-top"><span>السيرفرات</span><span class="icon">▦</span></div>
+    <div class="number" id="botServersStat">--</div>
+    <div class="note">السيرفرات المتصلة بالبوت</div>
+  </div>
 
-      <section class="panel">
-        <h3>حالة TEOKI BOT</h3>
-        <p class="panel-desc">حالة الاتصال بخدمة البوت.</p>
-        <div class="bot-status">
-          <div class="bot-symbol">🤖</div>
-          <div>
-            <strong>TEOKI BOT</strong>
-            <small>لم يتم فحص الاتصال بعد</small>
-          </div>
-          <span class="waiting-label">غير مفحوص</span>
-        </div>
+  <div class="card">
+    <div class="card-top"><span>الأعضاء</span><span class="icon">♙</span></div>
+    <div class="number">--</div>
+    <div class="note">غير متاح في إصدار API الحالي</div>
+  </div>
 
-        <div class="server-empty">
-          <div class="empty-icon">◈</div>
-          <strong>اربط البوت للبدء</strong>
-          <p>ستظهر حالة البوت والسيرفرات والإحصائيات هنا بعد إكمال الربط.</p>
-        </div>
-      </section>
+  <div class="card">
+    <div class="card-top"><span>الرسائل</span><span class="icon">▤</span></div>
+    <div class="number">--</div>
+    <div class="note">إحصائيات الرسائل غير مفعلة</div>
+  </div>
+</section>
+
+<div class="grid">
+  <section class="panel">
+    <h3>نشاط المجتمع</h3>
+    <p class="panel-desc">سيظهر النشاط الفعلي بعد تفعيل نظام تسجيل الإحصائيات.</p>
+    <div class="chart">
+      <div class="bar" style="height:25%"></div>
+      <div class="bar" style="height:42%"></div>
+      <div class="bar" style="height:35%"></div>
+      <div class="bar" style="height:60%"></div>
+      <div class="bar" style="height:48%"></div>
+      <div class="bar" style="height:75%"></div>
+      <div class="bar" style="height:55%"></div>
     </div>
-
-    <div class="section-heading" id="servers">
-      <h2>إدارة المجتمع</h2>
-      <span>أدوات TEOKI</span>
+    <div class="days">
+      <span>السبت</span><span>الأحد</span><span>الاثنين</span>
+      <span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span>الجمعة</span>
     </div>
+  </section>
 
-    <section class="feature-grid">
-      <a class="feature-card" id="welcome" href="#welcome">
-        <div class="feature-icon">✦</div>
-        <strong>رسائل الترحيب</strong>
-        <p>تخصيص رسائل استقبال الأعضاء الجدد.</p>
-      </a>
+  <section class="panel">
+    <h3>حالة TEOKI BOT</h3>
+    <p class="panel-desc">الاتصال المباشر بخدمة البوت.</p>
+    <div class="bot-row">
+      <div class="bot-icon">🤖</div>
+      <div class="bot-info">
+        <strong>TEOKI BOT</strong>
+        <small id="botDetailText">جارٍ الاتصال...</small>
+      </div>
+      <span class="status" id="botStateBadge">يفحص...</span>
+    </div>
+    <p class="panel-desc" style="margin-top:18px" id="lastUpdate">لم يتم تحديث البيانات بعد.</p>
+  </section>
+</div>
 
-      <a class="feature-card" id="templates" href="#templates">
-        <div class="feature-icon">▤</div>
-        <strong>القوالب الجاهزة</strong>
-        <p>مساحة لقوالب الترحيب والتصاميم الجاهزة.</p>
-      </a>
+<div class="heading" id="servers">
+  <h2>إدارة المجتمع</h2>
+  <span>أدوات TEOKI</span>
+</div>
 
-      <a class="feature-card" id="moderation" href="#moderation">
-        <div class="feature-icon">⬡</div>
-        <strong>الإشراف والحماية</strong>
-        <p>إعدادات إدارة المجتمع وأدوات الحماية.</p>
-      </a>
+<section class="features">
+  <a class="feature" id="welcome" href="#welcome">
+    <div class="feature-icon">✦</div>
+    <strong>رسائل الترحيب</strong>
+    <p>تخصيص رسائل استقبال الأعضاء الجدد.</p>
+  </a>
 
-      <a class="feature-card" id="roles" href="#roles">
-        <div class="feature-icon">♙</div>
-        <strong>إدارة الرتب</strong>
-        <p>واجهة تنظيم الرتب والصلاحيات.</p>
-      </a>
+  <a class="feature" id="templates" href="#templates">
+    <div class="feature-icon">▤</div>
+    <strong>القوالب الجاهزة</strong>
+    <p>مساحة لقوالب الترحيب والتصاميم.</p>
+  </a>
 
-      <a class="feature-card" href="#stats">
-        <div class="feature-icon">▥</div>
-        <strong>التقارير والإحصائيات</strong>
-        <p>متابعة نشاط المجتمع وبياناته.</p>
-      </a>
+  <a class="feature" id="moderation" href="#moderation">
+    <div class="feature-icon">⬡</div>
+    <strong>الإشراف والحماية</strong>
+    <p>أدوات إدارة المجتمع والحماية.</p>
+  </a>
 
-      <a class="feature-card" id="settings" href="#settings">
-        <div class="feature-icon">⚙</div>
-        <strong>إعدادات المنصة</strong>
-        <p>إعدادات حسابك وتجربة لوحة التحكم.</p>
-      </a>
-    </section>
+  <a class="feature" id="roles" href="#roles">
+    <div class="feature-icon">♙</div>
+    <strong>إدارة الرتب</strong>
+    <p>تنظيم الرتب والصلاحيات.</p>
+  </a>
 
-    <footer class="page-footer">
-      TEOKI © 2026 · جميع الحقوق محفوظة
-    </footer>
+  <a class="feature" href="#stats">
+    <div class="feature-icon">▥</div>
+    <strong>التقارير والإحصائيات</strong>
+    <p>متابعة بيانات المجتمع.</p>
+  </a>
 
-  </main>
+  <a class="feature" id="settings" href="#settings">
+    <div class="feature-icon">⚙</div>
+    <strong>إعدادات المنصة</strong>
+    <p>إعدادات حسابك وتجربة لوحة التحكم.</p>
+  </a>
+</section>
+
+<footer class="footer">
+  TEOKI © 2026 · جميع الحقوق محفوظة
+</footer>
+
+</main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./auth.js"></script>
 
 <script>
-  const userInfo = document.getElementById("userInfo");
-  const logoutBtn = document.getElementById("logoutBtn");
+const BOT_API = "https://teoki-bot00-production.up.railway.app/api/status";
 
-  async function loadDashboard() {
-    try {
-      if (!window.teokiAuth) {
-        throw new Error("تعذر تحميل ملف المصادقة");
-      }
+const userInfo = document.getElementById("userInfo");
+const logoutBtn = document.getElementById("logoutBtn");
 
-      const user = await window.teokiAuth.getCurrentUser();
-
-      if (!user) {
-        window.location.href = "./index.html";
-        return;
-      }
-
-      userInfo.textContent =
-        user.user_metadata?.display_name ||
-        user.user_metadata?.full_name ||
-        user.email ||
-        "مستخدم TEOKI";
-
-    } catch (error) {
-      console.error("Dashboard authentication error:", error);
-      window.location.href = "./index.html";
+async function loadDashboard() {
+  try {
+    if (!window.teokiAuth) {
+      throw new Error("ملف المصادقة غير متاح");
     }
+
+    const user = await window.teokiAuth.getCurrentUser();
+
+    if (!user) {
+      window.location.href = "./index.html";
+      return;
+    }
+
+    userInfo.textContent =
+      user.user_metadata?.display_name ||
+      user.user_metadata?.full_name ||
+      user.email ||
+      "مستخدم TEOKI";
+
+  } catch (error) {
+    console.error("Authentication:", error);
+    window.location.href = "./index.html";
   }
+}
 
-  logoutBtn.addEventListener("click", async () => {
-    logoutBtn.disabled = true;
+async function loadBotStatus() {
+  const onlineStat = document.getElementById("botOnlineStat");
+  const onlineNote = document.getElementById("botOnlineNote");
+  const serversStat = document.getElementById("botServersStat");
+  const detailText = document.getElementById("botDetailText");
+  const badge = document.getElementById("botStateBadge");
+  const lastUpdate = document.getElementById("lastUpdate");
 
-    try {
-      const { error } = await window.teokiAuth.logoutAccount();
-      if (error) throw error;
-      window.location.href = "./index.html";
-    } catch (error) {
-      alert(error.message || "تعذر تسجيل الخروج");
-      logoutBtn.disabled = false;
-    }
-  });
-
-  document.querySelectorAll(".nav-link").forEach(link => {
-    link.addEventListener("click", () => {
-      document.querySelectorAll(".nav-link").forEach(item => {
-        item.classList.remove("active");
-      });
-      link.classList.add("active");
+  try {
+    const response = await fetch(BOT_API, {
+      method: "GET",
+      cache: "no-store"
     });
-  });
 
-  loadDashboard();
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    onlineStat.textContent = data.online ? "متصل" : "متوقف";
+    onlineNote.textContent = data.online
+      ? "البوت يعمل بنجاح"
+      : "البوت غير متصل";
+
+    serversStat.textContent = data.servers ?? "--";
+
+    detailText.textContent = data.online
+      ? "متصل بخدمة Railway"
+      : "البوت غير متصل";
+
+    badge.textContent = data.online ? "Online" : "Offline";
+    badge.style.color = data.online ? "#65e6a1" : "#ff929d";
+
+    lastUpdate.textContent =
+      "آخر تحديث: " + new Date().toLocaleTimeString("ar-SA");
+
+  } catch (error) {
+    console.error("TEOKI BOT connection:", error);
+
+    onlineStat.textContent = "غير متاح";
+    onlineNote.textContent = "تعذر الاتصال بالخدمة";
+    serversStat.textContent = "--";
+    detailText.textContent = "تعذر الوصول إلى البوت";
+    badge.textContent = "غير متصل";
+    badge.style.color = "#ff929d";
+    lastUpdate.textContent = "تعذر تحديث البيانات.";
+  }
+}
+
+logoutBtn.addEventListener("click", async () => {
+  logoutBtn.disabled = true;
+
+  try {
+    const { error } = await window.teokiAuth.logoutAccount();
+
+    if (error) throw error;
+
+    window.location.href = "./index.html";
+
+  } catch (error) {
+    alert(error.message || "تعذر تسجيل الخروج");
+    logoutBtn.disabled = false;
+  }
+});
+
+document.querySelectorAll(".nav-link").forEach(link => {
+  link.addEventListener("click", () => {
+    document.querySelectorAll(".nav-link").forEach(item => {
+      item.classList.remove("active");
+    });
+    link.classList.add("active");
+  });
+});
+
+loadDashboard();
+loadBotStatus();
+setInterval(loadBotStatus, 15000);
 </script>
+
 </body>
 </html>

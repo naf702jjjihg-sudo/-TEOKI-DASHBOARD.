@@ -6,14 +6,25 @@ if (!window.supabase) {
   throw new Error("Supabase library was not loaded.");
 }
 
-if (SUPABASE_KEY.includes("ضع_مفتاح")) {
-  throw new Error("ضع مفتاح Supabase Publishable في auth.js");
-}
-
 const teoki = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
+const DISCORD_TOKEN_KEY = "teoki_discord_provider_token";
+
+teoki.auth.onAuthStateChange((event, session) => {
+  if (session?.provider_token) {
+    sessionStorage.setItem(
+      DISCORD_TOKEN_KEY,
+      session.provider_token
+    );
+  }
+
+  if (event === "SIGNED_OUT") {
+    sessionStorage.removeItem(DISCORD_TOKEN_KEY);
+  }
+});
 
 function dashboardUrl() {
   return new URL("dashboard.html", window.location.href).href;
@@ -43,12 +54,14 @@ async function loginDiscord() {
   return await teoki.auth.signInWithOAuth({
     provider: "discord",
     options: {
-      redirectTo: dashboardUrl()
+      redirectTo: dashboardUrl(),
+      scopes: "identify email guilds"
     }
   });
 }
 
 async function logoutAccount() {
+  sessionStorage.removeItem(DISCORD_TOKEN_KEY);
   return await teoki.auth.signOut();
 }
 
@@ -62,6 +75,10 @@ async function getCurrentUser() {
   return data.user;
 }
 
+function getDiscordProviderToken() {
+  return sessionStorage.getItem(DISCORD_TOKEN_KEY);
+}
+
 window.teokiAuth = {
   client: teoki,
   createAccount,
@@ -69,5 +86,6 @@ window.teokiAuth = {
   loginDiscord,
   logoutAccount,
   getCurrentUser,
+  getDiscordProviderToken,
   dashboardUrl
 };

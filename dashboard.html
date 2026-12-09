@@ -369,10 +369,69 @@ $("logoutBtn").addEventListener("click",async()=>{
  }
 });
 
-$("saveWelcome").addEventListener("click",()=>{
- $("welcomeResult").textContent=
- "لم يتم الحفظ: نحتاج أولاً إضافة واجهة حفظ آمنة في البوت.";
+
+$("saveWelcome").addEventListener("click", async () => {
+  const button = $("saveWelcome");
+  const result = $("welcomeResult");
+
+  const channelId = $("welcomeChannel").value.trim();
+  const welcomeMessage = $("welcomeMessage").value.trim();
+
+  if (!channelId || !welcomeMessage) {
+    result.textContent = "أدخل معرّف القناة ورسالة الترحيب أولاً.";
+    return;
+  }
+
+  button.disabled = true;
+  result.textContent = "جارٍ حفظ إعدادات الترحيب...";
+
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await window.teokiAuth.client.auth.getSession();
+
+    if (sessionError || !session) {
+      throw new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
+    }
+
+    const discordToken =
+      window.teokiAuth.getDiscordProviderToken() ||
+      session.provider_token;
+
+    if (!discordToken) {
+      throw new Error("صلاحية Discord غير متاحة. سجّل الدخول بديسكورد مجدداً.");
+    }
+
+    const response = await fetch(BOT_API + "/api/welcome", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + session.access_token,
+        "X-Discord-Provider-Token": discordToken
+      },
+      body: JSON.stringify({
+        channel_id: channelId,
+        welcome_message: welcomeMessage,
+        enabled: true
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "تعذر حفظ الإعدادات.");
+    }
+
+    result.textContent = "✅ " + data.message;
+
+  } catch (error) {
+    result.textContent = "❌ " + error.message;
+  } finally {
+    button.disabled = false;
+  }
 });
+
 
 loadDashboard();
 loadBotStatus();
